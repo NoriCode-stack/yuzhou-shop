@@ -307,12 +307,13 @@ INSERT INTO herb_batch (product_id, batch_no, herb_name, plant_base, harvest_dat
 
 -- 轮播图
 INSERT INTO banner (title, image, link, sort) VALUES
-('神垕钧瓷 · 入窑一色出窑万彩', '/images/banner/junci.jpg', '/category/1', 1),
-('禹州粉条 · 国家地理标志产品', '/images/banner/fentiao.jpg', '/category/21', 2),
-('道地药材 · 批批送检可溯源', '/images/banner/yaocai.jpg', '/category/3', 3);
+('神垕钧瓷 · 入窑一色出窑万彩', '/images/banner/junci.jpg', '/products?categoryId=1', 1),
+('禹州粉条 · 国家地理标志产品', '/images/banner/fentiao.jpg', '/products?categoryId=2', 2),
+('道地药材 · 批批送检可溯源', '/images/banner/yaocai.jpg', '/products?categoryId=3', 3);
 
 -- 评价
 INSERT INTO review (product_id, user_id, rating, content) VALUES
 (1, 2, 5, '釉色比图片还好看，茶汤透亮，包装很稳。'),
 (6, 2, 5, '老家味道，炖白菜粉条一次就吃完了。'),
 (11, 2, 4, '药材很干爽，扫码能看到检测报告，放心。');
+

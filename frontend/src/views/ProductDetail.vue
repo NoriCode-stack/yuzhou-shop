@@ -48,6 +48,26 @@
     <h3 class="section-title">商品详情</h3>
     <div class="card"><p>{{ data.product.detail }}</p></div>
 
+    <h3 class="section-title">商品参数</h3>
+    <el-descriptions :column="3" border>
+      <el-descriptions-item label="商品编号">{{ productNo }}</el-descriptions-item>
+      <el-descriptions-item label="品类">{{ categoryName }}</el-descriptions-item>
+      <el-descriptions-item label="产地">{{ data.product.origin }}</el-descriptions-item>
+      <el-descriptions-item label="计价单位">{{ data.product.unit }}</el-descriptions-item>
+      <el-descriptions-item label="当前库存">{{ data.product.stock }}</el-descriptions-item>
+      <el-descriptions-item label="上架时间">{{ (data.product.createTime || '').slice(0, 10) }}</el-descriptions-item>
+      <el-descriptions-item label="匠人 / 合作社">{{ data.artisan ? data.artisan.name : '平台自营' }}</el-descriptions-item>
+      <el-descriptions-item label="是否可溯源">{{ data.product.isHerb === 1 ? '可溯源，见批次信息' : '不涉及' }}</el-descriptions-item>
+      <el-descriptions-item label="发货地">河南省许昌市禹州市</el-descriptions-item>
+    </el-descriptions>
+
+    <h3 class="section-title">购买须知</h3>
+    <el-row :gutter="16">
+      <el-col :span="8"><div class="card note"><b>产地直发</b><p class="muted">神垕镇、朱阁镇、方山镇三地仓库就近发出，下单后 48 小时内出库。</p></div></el-col>
+      <el-col :span="8"><div class="card note"><b>陶瓷包装</b><p class="muted">钧瓷类商品使用气泡膜加蜂窝纸箱，运输破损可凭开箱视频补发。</p></div></el-col>
+      <el-col :span="8"><div class="card note"><b>批次可查</b><p class="muted">药材类商品附批次号，可在“药材溯源”页核对基地与质检报告。</p></div></el-col>
+    </el-row>
+
     <h3 class="section-title">用户评价（{{ data.reviews.length }}）</h3>
     <div v-if="!data.reviews.length" class="muted">暂无评价，期待你的第一条晒单。</div>
     <div v-for="r in data.reviews" :key="r.id" class="card review">
@@ -59,7 +79,7 @@
 </template>
 
 <script setup>
-import { onMounted, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import request from '../api/request'
@@ -68,6 +88,14 @@ const route = useRoute()
 const router = useRouter()
 const data = ref(null)
 const quantity = ref(1)
+
+const categoryNames = {
+  11: '钧瓷茶器', 12: '钧瓷摆件', 13: '钧瓷餐具',
+  21: '禹州粉条', 22: '禹州焖子', 23: '银梅口乐', 24: '禹州杂炣',
+  31: '禹白芷', 32: '禹州漏芦', 33: '禹白附子'
+}
+const categoryName = computed(() => categoryNames[data.value?.product?.categoryId] || '禹州特产')
+const productNo = computed(() => 'YZ-' + String(data.value?.product?.id || '').padStart(3, '0'))
 
 async function load() {
   const res = await request.get('/products/' + route.params.id)
@@ -106,4 +134,7 @@ onMounted(load)
 .artisan, .skus { margin: 10px 0; font-size: 14px; }
 .buy { display: flex; gap: 10px; margin-top: 22px; }
 .review { margin-bottom: 12px; }
+.note b { color: #b8860b; }
+.note p { margin: 6px 0 0; font-size: 13px; line-height: 1.8; }
 </style>
+

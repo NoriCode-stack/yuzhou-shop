@@ -1,10 +1,14 @@
 <template>
   <div class="page">
-    <el-carousel height="260px" class="banner">
+    <el-carousel height="300px" class="banner">
       <el-carousel-item v-for="b in banners" :key="b.id">
-        <div class="banner-item">
-          <h2>{{ b.title }}</h2>
-          <p class="muted">神垕钧瓷 · 禹州粉条 · 道地药材，一城三味</p>
+        <div class="banner-item" @click="goBanner(b)">
+          <div class="banner-text">
+            <h2>{{ b.title }}</h2>
+            <p>{{ subtitleOf(b.title) }}</p>
+            <span class="banner-link">进入频道 ›</span>
+          </div>
+          <div class="banner-pic" :style="{ backgroundImage: 'url(' + b.image + ')' }"></div>
         </div>
       </el-carousel-item>
     </el-carousel>
@@ -57,6 +61,16 @@ function goCategory(id) {
   router.push({ path: '/products', query: { categoryId: id } })
 }
 
+const subtitleOf = (t) => {
+  if (t.includes('钧瓷')) return '神垕镇柴烧窑口，一窑一色，入窑一色出窑万彩'
+  if (t.includes('粉条')) return '朱阁镇红薯淀粉，传统酸浆工艺，自然晾晒'
+  return '方山镇 GAP 基地，批批送检，扫码可查种植与检测'
+}
+
+function goBanner(b) {
+  if (b.link) router.push(b.link)
+}
+
 onMounted(async () => {
   const [b, c, p] = await Promise.all([
     request.get('/banners'),
@@ -70,9 +84,13 @@ onMounted(async () => {
 </script>
 
 <style scoped>
-.banner-item { height: 260px; border-radius: 12px; background: linear-gradient(120deg, #3d4a55, #b8860b); color: #fff; display: grid; place-content: center; text-align: center; }
-.banner-item h2 { margin: 0 0 8px; font-size: 26px; }
-.banner-item .muted { color: rgba(255,255,255,.8); }
+.banner { border-radius: 12px; overflow: hidden; }
+.banner-item { height: 300px; display: flex; background: #2b2620; cursor: pointer; }
+.banner-text { flex: 1; color: #fff; display: flex; flex-direction: column; justify-content: center; padding: 0 48px 0 56px; }
+.banner-text h2 { margin: 0 0 10px; font-size: 29px; letter-spacing: 1px; }
+.banner-text p { margin: 0; color: rgba(255,255,255,.82); font-size: 14px; line-height: 1.8; }
+.banner-link { margin-top: 20px; font-size: 13px; color: #f0c469; }
+.banner-pic { width: 44%; background-size: cover; background-position: center; }
 .channels { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 18px; }
 .channel { cursor: pointer; text-align: center; transition: .2s; }
 .channel:hover { transform: translateY(-3px); }

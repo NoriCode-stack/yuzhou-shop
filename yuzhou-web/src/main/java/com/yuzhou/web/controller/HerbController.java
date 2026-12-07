@@ -31,6 +31,14 @@ public class HerbController {
         return R.ok(batch);
     }
 
+    @Operation(summary = "示例溯源批次（供页面引导使用）")
+    @GetMapping("/batches")
+    public R<List<HerbBatch>> batches(@RequestParam(defaultValue = "6") int limit) {
+        return R.ok(herbBatchMapper.selectList(Wrappers.<HerbBatch>lambdaQuery()
+                .orderByDesc(HerbBatch::getHarvestDate)
+                .last("limit " + Math.min(Math.max(limit, 1), 20))));
+    }
+
     @Operation(summary = "查询某商品的全部溯源批次")
     @GetMapping("/product/{productId}")
     public R<List<HerbBatch>> byProduct(@PathVariable Long productId) {

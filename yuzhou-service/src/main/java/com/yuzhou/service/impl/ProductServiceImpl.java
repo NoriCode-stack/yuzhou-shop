@@ -45,7 +45,14 @@ public class ProductServiceImpl implements ProductService {
         Page<Product> page = new Page<>(query.getPageNum(), query.getPageSize());
         var wrapper = Wrappers.<Product>lambdaQuery().eq(Product::getStatus, 1);
         if (query.getCategoryId() != null) {
-            wrapper.eq(Product::getCategoryId, query.getCategoryId());
+            List<Long> ids = new ArrayList<>();
+            ids.add(query.getCategoryId());
+            List<Category> children = categoryMapper.selectList(
+                    Wrappers.<Category>lambdaQuery().eq(Category::getParentId, query.getCategoryId()));
+            for (Category child : children) {
+                ids.add(child.getId());
+            }
+            wrapper.in(Product::getCategoryId, ids);
         }
         if (query.getIsHerb() != null) {
             wrapper.eq(Product::getIsHerb, query.getIsHerb());

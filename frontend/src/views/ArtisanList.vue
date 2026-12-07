@@ -11,7 +11,7 @@
     <div class="card item" v-for="a in list" :key="a.id" @click="$router.push('/artisan/' + a.id)">
       <div class="avatar">{{ a.name.slice(0, 1) }}</div>
       <div class="info">
-        <h4>{{ a.name }} <el-tag size="small">{{ a.type }}</el-tag></h4>
+        <h4>{{ a.name }} <el-tag size="small" effect="plain">{{ typeLabel(a.type) }}</el-tag></h4>
         <p class="muted">{{ a.title }}　{{ a.region }}</p>
         <p>{{ a.intro }}</p>
       </div>
@@ -25,6 +25,8 @@ import request from '../api/request'
 
 const list = ref([])
 const type = ref('')
+
+const typeLabel = (t) => (t === 'CRAFT' ? '钧瓷' : t === 'FOOD' ? '农特产' : t === 'HERB' ? '药材' : '其他')
 
 async function load() {
   const params = type.value ? { type: type.value } : {}

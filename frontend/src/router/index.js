@@ -15,7 +15,8 @@ const routes = [
   { path: '/favorites', name: 'favorites', component: () => import('../views/Favorites.vue'), meta: { auth: true } },
   { path: '/artisans', name: 'artisans', component: () => import('../views/ArtisanList.vue') },
   { path: '/artisan/:id', name: 'artisanDetail', component: () => import('../views/ArtisanDetail.vue') },
-  { path: '/herb', name: 'herb', component: () => import('../views/HerbTrace.vue') }
+  { path: '/herb', name: 'herb', component: () => import('../views/HerbTrace.vue') },
+  { path: '/admin', name: 'admin', component: () => import('../views/Admin.vue'), meta: { auth: true, admin: true } }
 ]
 
 const router = createRouter({ history: createWebHashHistory(), routes })
@@ -23,6 +24,12 @@ const router = createRouter({ history: createWebHashHistory(), routes })
 router.beforeEach((to) => {
   if (to.meta.auth && !localStorage.getItem('token')) {
     return { path: '/login', query: { redirect: to.fullPath } }
+  }
+  if (to.meta.admin) {
+    const cached = JSON.parse(localStorage.getItem('user') || 'null')
+    if (!cached || cached.role !== 'ADMIN') {
+      return { path: '/' }
+    }
   }
   return true
 })

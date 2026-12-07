@@ -14,6 +14,9 @@
       <div class="card entry" @click="$router.push('/address')"><b>收货地址</b><p class="muted">新增、修改、设默认</p></div>
       <div class="card entry" @click="$router.push('/favorites')"><b>我的收藏</b><p class="muted">收藏的禹州好物</p></div>
       <div class="card entry" @click="$router.push('/herb')"><b>药材溯源</b><p class="muted">按批次号查检测报告</p></div>
+      <div class="card entry admin-entry" v-if="user?.role === 'ADMIN'" @click="$router.push('/admin')">
+        <b>平台管理</b><p class="muted">商品维护、订单发货</p>
+      </div>
     </div>
   </div>
 </template>
@@ -33,4 +36,5 @@ onMounted(async () => {
 .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 16px; }
 .entry { cursor: pointer; transition: .2s; }
 .entry:hover { transform: translateY(-3px); }
+.admin-entry b { color: #b8860b; }
 </style>
