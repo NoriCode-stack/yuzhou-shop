@@ -2,7 +2,7 @@
   <div class="page">
     <h3 class="section-title">道地药材溯源查询</h3>
     <div class="card">
-      <p class="muted">输入包装上的批次号即可查询种植基地、采收日期与质检报告。示例：YZ-BZ-20251001</p>
+      <p class="muted">输入包装上的批次号，可查询种植基地、采收日期与质检报告</p>
       <div class="search">
         <el-input v-model="batchNo" placeholder="请输入批次号" style="max-width:340px" @keyup.enter="query" />
         <el-button type="primary" :loading="loading" @click="query">查询</el-button>

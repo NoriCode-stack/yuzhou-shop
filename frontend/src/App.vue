@@ -35,7 +35,7 @@
 
     <footer class="footer">
       <p>钧都优品 · 禹州特色产品交易平台　|　《JAVA+WEB应用开发》课程设计Ⅲ</p>
-      <p class="muted">技术栈：Spring Boot 3.3.5 + MyBatis-Plus + MySQL 8.0 + Vue3 + ElementPlus</p>
+      <p class="muted">© 2026 钧都优品　禹州特色产品交易平台</p>
     </footer>
   </div>
 </template>

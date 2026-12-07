@@ -20,7 +20,7 @@
     <el-row :gutter="16" style="margin-top:16px">
       <el-col :span="6" v-for="p in records" :key="p.id">
         <div class="card product" @click="$router.push('/product/' + p.id)">
-          <div class="cover"></div>
+          <img class="cover" :src="'/images/' + p.id + '.jpg'" alt="" />
           <h4>{{ p.name }}</h4>
           <p class="muted">{{ p.subtitle }}</p>
           <div class="row">

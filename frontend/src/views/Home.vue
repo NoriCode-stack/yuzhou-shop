@@ -21,7 +21,7 @@
     <el-row :gutter="16">
       <el-col :span="6" v-for="p in products" :key="p.id">
         <div class="card product" @click="$router.push('/product/' + p.id)">
-          <div class="cover"></div>
+          <img class="cover" :src="'/images/' + p.id + '.jpg'" alt="" />
           <h4>{{ p.name }}</h4>
           <p class="muted">{{ p.subtitle }}</p>
           <div class="row">
@@ -34,9 +34,8 @@
 
     <h3 class="section-title">为什么选择钧都优品</h3>
     <el-row :gutter="16">
-      <el-col :span="8"><div class="card feature"><b>产地直连</b><p class="muted">神垕镇窑口、朱阁镇粉条合作社、方山镇药材基地直供</p></div></el-col>
-      <el-col :span="8"><div class="card feature"><b>批批可溯</b><p class="muted">中药材附批次号与质检报告，可查询种植与检测信息</p></div></el-col>
-      <el-col :span="8"><div class="card feature"><b>家乡味道</b><p class="muted">禹州本地发货，粉条、焖子、银梅口乐一站买齐</p></div></el-col>
+      <el-col :span="12"><div class="card feature"><b>产地直连</b><p class="muted">神垕镇窑口、朱阁镇粉条合作社、方山镇药材基地直供</p></div></el-col>
+      <el-col :span="12"><div class="card feature"><b>批批可溯</b><p class="muted">中药材附批次号与质检报告，可查询种植与检测信息</p></div></el-col>
     </el-row>
   </div>
 </template>

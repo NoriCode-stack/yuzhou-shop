@@ -2,7 +2,6 @@
   <div class="page auth">
     <div class="card box">
       <h2>登录钧都优品</h2>
-      <p class="muted">测试账号：admin / admin123　或　yuzhou_user / 123456</p>
       <el-form :model="form" label-position="top" @submit.prevent>
         <el-form-item label="账号">
           <el-input v-model="form.username" placeholder="请输入账号" />

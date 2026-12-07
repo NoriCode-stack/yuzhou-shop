@@ -12,7 +12,7 @@
     <el-row :gutter="16">
       <el-col :span="6" v-for="p in data.products" :key="p.id">
         <div class="card product" @click="$router.push('/product/' + p.id)">
-          <div class="cover"></div>
+          <img class="cover" :src="'/images/' + p.id + '.jpg'" alt="" />
           <h4>{{ p.name }}</h4>
           <span class="price">￥{{ p.price }}</span>
         </div>

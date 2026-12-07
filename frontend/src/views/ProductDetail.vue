@@ -8,10 +8,7 @@
 
     <div class="card detail">
       <div class="gallery">
-        <div class="main-cover"></div>
-        <div class="thumbs">
-          <div v-for="i in data.images" :key="i.id" class="thumb"></div>
-        </div>
+        <img class="main-cover" :src="'/images/' + data.product.id + '.jpg'" alt="" />
       </div>
       <div class="info">
         <h2>{{ data.product.name }}</h2>
@@ -100,7 +97,7 @@ onMounted(load)
 
 <style scoped>
 .detail { display: grid; grid-template-columns: 380px 1fr; gap: 24px; }
-.main-cover { height: 300px; border-radius: 10px; background: linear-gradient(135deg, #cfd9df, #b8860b); }
+.main-cover { height: 300px; width: 100%; display: block; border-radius: 10px; object-fit: cover; background: #f2eee7; }
 .thumbs { display: flex; gap: 8px; margin-top: 10px; }
 .thumb { width: 66px; height: 66px; border-radius: 6px; background: linear-gradient(135deg, #ddd, #aaa); }
 .info h2 { margin: 0 0 6px; }
