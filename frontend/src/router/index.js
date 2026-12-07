@@ -1,4 +1,4 @@
-import { createRouter, createWebHistory } from 'vue-router'
+import { createRouter, createWebHashHistory } from 'vue-router'
 
 const routes = [
   { path: '/', name: 'home', component: () => import('../views/Home.vue') },
@@ -18,7 +18,7 @@ const routes = [
   { path: '/herb', name: 'herb', component: () => import('../views/HerbTrace.vue') }
 ]
 
-const router = createRouter({ history: createWebHistory(), routes })
+const router = createRouter({ history: createWebHashHistory(), routes })
 
 router.beforeEach((to) => {
   if (to.meta.auth && !localStorage.getItem('token')) {
