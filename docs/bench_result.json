@@ -1,0 +1,9 @@
+{
+  "total": 200,
+  "concurrency": 10,
+  "errors": 0,
+  "error_rate": 0.0,
+  "avg_ms": 57.87,
+  "p90_ms": 62.23,
+  "max_ms": 208.16
+}
