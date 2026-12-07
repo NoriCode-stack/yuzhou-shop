@@ -76,6 +76,41 @@
           </el-table-column>
         </el-table>
       </el-tab-pane>
+
+      <el-tab-pane label="客服消息" name="service">
+        <div class="service-wrap">
+          <div class="conv">
+            <div v-for="c in convs" :key="c.userId" :class="['conv-item', activeUser === c.userId ? 'active' : '']"
+                 @click="openConv(c)">
+              <div class="conv-top">
+                <b>{{ c.nickname }}</b>
+                <el-badge v-if="c.unread" :value="c.unread" />
+              </div>
+              <p class="conv-last">{{ c.lastSender === 1 ? '我：' : '' }}{{ c.lastContent }}</p>
+              <p class="conv-time">{{ fmt(c.lastTime) }}</p>
+            </div>
+            <p v-if="!convs.length" class="empty">暂无用户咨询</p>
+          </div>
+
+          <div class="chat">
+            <p v-if="!activeUser" class="empty">从左侧选择一位用户查看咨询</p>
+            <template v-else>
+              <div class="chat-head">{{ activeConv?.nickname }}　<span class="muted">{{ activeConv?.username }}</span></div>
+              <div ref="chatEl" class="chat-body">
+                <div v-for="m in chat" :key="m.id" :class="['row', m.sender === 1 ? 'right' : 'left']">
+                  <div class="bubble">{{ m.content }}</div>
+                  <p class="time">{{ fmt(m.createTime) }}</p>
+                </div>
+              </div>
+              <div class="reply">
+                <el-input v-model="replyText" type="textarea" :rows="2" resize="none" maxlength="500"
+                          placeholder="输入回复内容，回车发送" @keydown.enter.prevent="sendReply" />
+                <el-button type="primary" size="small" :loading="replying" @click="sendReply">回复</el-button>
+              </div>
+            </template>
+          </div>
+        </div>
+      </el-tab-pane>
     </el-tabs>
 
     <el-dialog v-model="editing" title="编辑商品" width="420px">
@@ -93,7 +128,7 @@
 </template>
 
 <script setup>
-import { onMounted, ref } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { ElMessage } from 'element-plus'
 import request from '../api/request'
 
@@ -107,9 +142,19 @@ const editing = ref(false)
 const saving = ref(false)
 const form = ref({})
 
+const convs = ref([])
+const activeUser = ref(null)
+const chat = ref([])
+const replyText = ref('')
+const replying = ref(false)
+const chatEl = ref(null)
+const activeConv = computed(() => convs.value.find(c => c.userId === activeUser.value) || null)
+let pollTimer = null
+
+const fmt = (t) => (t ? String(t).replace('T', ' ').slice(0, 16) : '')
+
 const statusText = (s) => ({ 0: '待付款', 1: '待发货', 2: '已发货', 3: '已完成', 4: '已取消' }[s] || '未知')
 const statusType = (s) => ({ 0: 'info', 1: 'warning', 2: 'primary', 3: 'success', 4: 'info' }[s] || 'info')
-const fmt = (t) => (t ? String(t).replace('T', ' ').slice(0, 16) : '')
 
 async function loadStats() {
   const res = await request.get('/admin/stats')
@@ -160,10 +205,51 @@ async function toggle(row) {
   await Promise.all([loadProducts(), loadStats()])
 }
 
+async function loadConvs() {
+  const res = await request.get('/admin/service/conversations', { silent: true })
+  convs.value = res.data
+  if (!activeUser.value && convs.value.length) openConv(convs.value[0])
+}
+
+async function openConv(c) {
+  activeUser.value = c.userId
+  const res = await request.get('/admin/service/messages/' + c.userId, { silent: true })
+  chat.value = res.data
+  c.unread = 0
+  await nextTick()
+  if (chatEl.value) chatEl.value.scrollTop = chatEl.value.scrollHeight
+}
+
+async function sendReply() {
+  if (!activeUser.value) return
+  const text = replyText.value.trim()
+  if (!text) return
+  replying.value = true
+  try {
+    await request.post('/admin/service/messages/' + activeUser.value, { content: text })
+    replyText.value = ''
+    await openConv({ userId: activeUser.value })
+  } finally {
+    replying.value = false
+  }
+}
+
+watch(tab, (v) => {
+  if (v === 'service') loadConvs()
+})
+
 onMounted(() => {
   loadStats()
   loadOrders()
   loadProducts()
+  loadConvs()
+  pollTimer = setInterval(() => {
+    if (tab.value === 'service') loadConvs()
+  }, 8000)
+})
+
+onUnmounted(() => {
+  if (pollTimer) clearInterval(pollTimer)
 })
 </script>
 
@@ -174,4 +260,22 @@ onMounted(() => {
 .stat b { font-size: 22px; color: #b8860b; }
 .tabs { background: #fff; border-radius: 10px; padding: 6px 16px 16px; }
 .toolbar { display: flex; gap: 10px; margin-bottom: 12px; }
+.service-wrap { display: grid; grid-template-columns: 260px 1fr; gap: 14px; height: 430px; }
+.conv { border: 1px solid #eee; border-radius: 8px; overflow-y: auto; background: #fafaf8; }
+.conv-item { padding: 10px 12px; border-bottom: 1px solid #f0ece4; cursor: pointer; }
+.conv-item.active { background: #fff6e5; box-shadow: inset 3px 0 0 #b8860b; }
+.conv-top { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.conv-last { margin: 4px 0 2px; font-size: 12px; color: #777; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.conv-time { margin: 0; font-size: 11px; color: #aaa; }
+.chat { border: 1px solid #eee; border-radius: 8px; display: flex; flex-direction: column; overflow: hidden; }
+.chat-head { padding: 10px 14px; border-bottom: 1px solid #f0ece4; font-size: 13px; font-weight: 700; }
+.chat-body { flex: 1; overflow-y: auto; padding: 12px 14px; background: #faf8f4; }
+.row { display: flex; flex-direction: column; margin-bottom: 10px; }
+.row.left { align-items: flex-start; }
+.row.right { align-items: flex-end; }
+.bubble { max-width: 70%; padding: 7px 11px; border-radius: 9px; font-size: 13px; line-height: 1.6; background: #fff; border: 1px solid #eee; white-space: pre-wrap; word-break: break-word; }
+.row.right .bubble { background: #b8860b; border-color: #b8860b; color: #fff; }
+.time { margin: 3px 2px 0; font-size: 11px; color: #b3aca2; }
+.reply { display: flex; gap: 8px; align-items: flex-end; padding: 8px 12px; border-top: 1px solid #f0ece4; }
+.empty { text-align: center; color: #aaa; font-size: 13px; margin-top: 40px; }
 </style>

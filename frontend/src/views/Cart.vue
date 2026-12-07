@@ -5,7 +5,7 @@
     <template v-else>
       <div class="card" v-for="it in items" :key="it.id">
         <div class="row-item">
-          <div class="thumb"></div>
+          <img class="thumb" :src="'/images/' + it.productId + '.jpg'" alt="" />
           <div class="meta">
             <b>{{ it.name }}</b>
             <p class="muted">单价 ￥{{ it.price }}　库存 {{ it.stock }}</p>
@@ -54,7 +54,7 @@ onMounted(load)
 <style scoped>
 .card { margin-bottom: 12px; }
 .row-item { display: flex; align-items: center; gap: 16px; }
-.thumb { width: 64px; height: 64px; border-radius: 8px; background: linear-gradient(135deg, #ddd, #b8860b); }
+.thumb { width: 64px; height: 64px; border-radius: 8px; object-fit: cover; background: #f2eee7; }
 .meta { flex: 1; }
 .bar { display: flex; justify-content: space-between; align-items: center; margin-top: 18px; }
 .big { font-size: 22px; }

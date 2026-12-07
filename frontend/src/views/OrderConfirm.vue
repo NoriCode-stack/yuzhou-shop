@@ -14,6 +14,7 @@
     <div class="card" style="margin-top:16px">
       <b>商品清单</b>
       <div v-for="it in items" :key="it.id" class="line">
+        <img class="line-img" :src="'/images/' + it.productId + '.jpg'" alt="" />
         <span>{{ it.name }} × {{ it.quantity }}</span>
         <span class="price">￥{{ (it.price * it.quantity).toFixed(2) }}</span>
       </div>
@@ -65,7 +66,9 @@ onMounted(async () => {
 </script>
 
 <style scoped>
-.line { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px dashed #eee; }
+.line { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-bottom: 1px dashed #eee; }
+.line span:first-of-type { flex: 1; }
+.line-img { width: 46px; height: 46px; border-radius: 6px; object-fit: cover; background: #f2eee7; }
 .submit { display: flex; justify-content: space-between; align-items: center; margin-top: 16px; }
 .big { font-size: 22px; }
 </style>

@@ -13,7 +13,7 @@ request.interceptors.response.use(
   (res) => {
     const body = res.data
     if (body.code !== 200) {
-      ElMessage.error(body.msg || '请求失败')
+      if (!res.config?.silent) ElMessage.error(body.msg || '请求失败')
       if (body.code === 401) {
         localStorage.removeItem('token')
         localStorage.removeItem('user')
@@ -23,7 +23,7 @@ request.interceptors.response.use(
     return body
   },
   (err) => {
-    ElMessage.error(err.response?.data?.msg || '网络异常，请确认后端已启动')
+    if (!err.config?.silent) ElMessage.error(err.response?.data?.msg || '网络异常，请确认后端已启动')
     return Promise.reject(err)
   }
 )

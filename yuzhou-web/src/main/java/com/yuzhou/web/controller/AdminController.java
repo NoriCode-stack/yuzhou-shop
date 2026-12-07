@@ -5,9 +5,11 @@ import com.yuzhou.common.result.R;
 import com.yuzhou.common.util.JwtUtil;
 import com.yuzhou.domain.entity.Orders;
 import com.yuzhou.domain.entity.Product;
+import com.yuzhou.domain.entity.ServiceMessage;
 import com.yuzhou.domain.entity.User;
 import com.yuzhou.domain.mapper.UserMapper;
 import com.yuzhou.service.AdminService;
+import com.yuzhou.service.ServiceChatService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
@@ -25,6 +27,7 @@ import java.util.Map;
 public class AdminController {
 
     private final AdminService adminService;
+    private final ServiceChatService serviceChatService;
     private final UserMapper userMapper;
 
     private Long requireAdmin(String authorization) {
@@ -86,5 +89,29 @@ public class AdminController {
         requireAdmin(token);
         adminService.updateProduct(id, price, stock, status);
         return R.ok("已保存", null);
+    }
+
+    @Operation(summary = "客服会话列表")
+    @GetMapping("/service/conversations")
+    public R<List<Map<String, Object>>> serviceConversations(@RequestHeader("Authorization") String token) {
+        requireAdmin(token);
+        return R.ok(serviceChatService.conversations());
+    }
+
+    @Operation(summary = "某个用户的客服会话详情")
+    @GetMapping("/service/messages/{userId}")
+    public R<List<ServiceMessage>> serviceMessages(@RequestHeader("Authorization") String token,
+                                                   @PathVariable Long userId) {
+        requireAdmin(token);
+        return R.ok(serviceChatService.listForAdmin(userId));
+    }
+
+    @Operation(summary = "客服回复")
+    @PostMapping("/service/messages/{userId}")
+    public R<ServiceMessage> serviceReply(@RequestHeader("Authorization") String token,
+                                          @PathVariable Long userId,
+                                          @RequestBody Map<String, String> body) {
+        requireAdmin(token);
+        return R.ok("已回复", serviceChatService.reply(userId, body.get("content")));
     }
 }

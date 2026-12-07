@@ -158,10 +158,15 @@ public class OrderServiceImpl implements OrderService {
 
     @Override
     public List<Orders> list(Long userId, Integer status) {
-        return ordersMapper.selectList(Wrappers.<Orders>lambdaQuery()
+        List<Orders> orders = ordersMapper.selectList(Wrappers.<Orders>lambdaQuery()
                 .eq(Orders::getUserId, userId)
                 .eq(status != null, Orders::getStatus, status)
                 .orderByDesc(Orders::getCreateTime));
+        for (Orders order : orders) {
+            order.setItems(orderItemMapper.selectList(
+                    Wrappers.<OrderItem>lambdaQuery().eq(OrderItem::getOrderId, order.getId())));
+        }
+        return orders;
     }
 
     @Override

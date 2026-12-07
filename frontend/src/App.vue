@@ -33,6 +33,8 @@
 
     <router-view />
 
+    <ServiceChat v-if="showService" />
+
     <footer class="footer">
       <p>钧都优品 · 禹州特色产品交易平台　|　《JAVA+WEB应用开发》课程设计Ⅲ</p>
       <p class="muted">© 2026 钧都优品　禹州特色产品交易平台</p>
@@ -41,14 +43,18 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { computed, ref } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { useUserStore } from './store/user'
+import ServiceChat from './components/ServiceChat.vue'
 
 const store = useUserStore()
 const router = useRouter()
+const route = useRoute()
 const keyword = ref('')
+
+const showService = computed(() => !['/login', '/register'].includes(route.path))
 
 function search() {
   router.push({ path: '/products', query: { keyword: keyword.value } })
